@@ -16,6 +16,7 @@ declare(strict_types=1);
 // ==========================================
 
 
+
 $allowedOrigins = [
     'https://mdrrmo-emergency-uyf0.hatchable.site',
     'https://mdrrmo-constituents-m7sa.hatchable.site',

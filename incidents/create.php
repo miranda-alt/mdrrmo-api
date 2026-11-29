@@ -17,22 +17,20 @@ declare(strict_types=1);
 
 $allowedOrigins = [
     'https://mdrrmo-emergency-uyf0.hatchable.site',
-    'https://mdrrmo-constituents-kc99.hatchable.site',
-    'https://mdrrmo-constituents-m7sa.hatchable.site'
+    'https://mdrrmo-constituents-m7sa.hatchable.site',
+    'https://mdrrmo-constituents-kc99.hatchable.site'
 ];
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
 if (in_array($origin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
 }
 
-header('Vary: Origin');
-header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Max-Age: 86400');
-
 // ==========================================
 // 2. RESPONSE FUNCTION
 // ==========================================

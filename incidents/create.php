@@ -5,9 +5,10 @@ declare(strict_types=1);
 /**
  * MDRRMO Emergency Reporting API
  * POST /api/incidents/create.php
+ *
+ * Saves emergency reports in PostgreSQL/PostGIS.
+ * Optional photo is validated but NOT permanently stored.
  */
-
-header('Content-Type: application/json; charset=utf-8');
 
 // ==========================================
 // 1. CORS CONFIGURATION
@@ -21,13 +22,17 @@ $allowedOrigins = [
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
+header('Content-Type: application/json; charset=utf-8');
+
 if ($origin !== '') {
     if (!in_array($origin, $allowedOrigins, true)) {
         http_response_code(403);
+
         echo json_encode([
             'success' => false,
             'message' => 'Origin not allowed.'
         ]);
+
         exit;
     }
 
@@ -40,16 +45,7 @@ header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Max-Age: 86400');
 
 // ==========================================
-// 2. HANDLE PREFLIGHT REQUEST
-// ==========================================
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-
-// ==========================================
-// 3. RESPONSE FUNCTION
+// 2. RESPONSE FUNCTION
 // ==========================================
 
 function respond(int $status, array $data): never
@@ -61,6 +57,15 @@ function respond(int $status, array $data): never
         JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
     );
 
+    exit;
+}
+
+// ==========================================
+// 3. HANDLE CORS PREFLIGHT
+// ==========================================
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
     exit;
 }
 
@@ -78,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // ==========================================
-// 5. DATABASE CONNECTION
+// 5. CONNECT TO DATABASE
 // ==========================================
 
 try {
@@ -134,10 +139,17 @@ try {
     // 8. VALIDATE DESCRIPTION
     // ======================================
 
-    if ($description === '' || strlen($description) > 5000) {
+    if ($description === '') {
         respond(422, [
             'success' => false,
-            'message' => 'Description is required and must not exceed 5000 characters.'
+            'message' => 'Please describe the emergency.'
+        ]);
+    }
+
+    if (strlen($description) > 5000) {
+        respond(422, [
+            'success' => false,
+            'message' => 'Description must not exceed 5000 characters.'
         ]);
     }
 
@@ -238,7 +250,9 @@ try {
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
 
-        $mime = $finfo->file($_FILES['photo']['tmp_name']);
+        $mime = $finfo->file(
+            $_FILES['photo']['tmp_name']
+        );
 
         $allowedMimes = [
             'image/jpeg',
@@ -256,7 +270,7 @@ try {
     }
 
     // ======================================
-    // 13. CONNECT TO POSTGRESQL
+    // 13. GET DATABASE CONNECTION
     // ======================================
 
     $pdo = getDatabaseConnection();
@@ -268,7 +282,7 @@ try {
     }
 
     // ======================================
-    // 14. INSERT INCIDENT
+    // 14. INSERT EMERGENCY REPORT
     // ======================================
 
     $sql = "

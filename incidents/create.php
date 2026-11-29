@@ -15,6 +15,7 @@ declare(strict_types=1);
 // 1. CORS CONFIGURATION
 // ==========================================
 
+
 $allowedOrigins = [
     'https://mdrrmo-emergency-uyf0.hatchable.site',
     'https://mdrrmo-constituents-m7sa.hatchable.site',
@@ -31,6 +32,7 @@ if (in_array($origin, $allowedOrigins, true)) {
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Max-Age: 86400');
+
 // ==========================================
 // 2. RESPONSE FUNCTION
 // ==========================================

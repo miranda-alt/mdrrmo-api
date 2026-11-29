@@ -5,9 +5,6 @@ declare(strict_types=1);
 /**
  * MDRRMO Emergency Reporting API
  * POST /api/incidents/create.php
- *
- * Saves emergency reports in PostgreSQL/PostGIS.
- * Optional photo is validated but NOT permanently stored.
  */
 
 // ==========================================
@@ -15,9 +12,7 @@ declare(strict_types=1);
 // ==========================================
 
 $allowedOrigins = [
-    'https://mdrrmo-emergency-uyf0.hatchable.site',
-    'https://mdrrmo-constituents-m7sa.hatchable.site',
-    'https://mdrrmo-constituents-kc99.hatchable.site'
+    'https://mdrrmo-constituents-m7sa.hatchable.site'
 ];
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -25,6 +20,7 @@ $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 header('Content-Type: application/json; charset=utf-8');
 
 if ($origin !== '') {
+
     if (!in_array($origin, $allowedOrigins, true)) {
         http_response_code(403);
 
@@ -40,12 +36,15 @@ if ($origin !== '') {
     header('Vary: Origin');
 }
 
+// Diagnostic header: confirms this PHP file is executing.
+header('X-MDRRMO-CORS-Debug: updated-create-php');
+
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Max-Age: 86400');
 
 // ==========================================
-// 2. RESPONSE FUNCTION
+// 2. JSON RESPONSE FUNCTION
 // ==========================================
 
 function respond(int $status, array $data): never
@@ -61,7 +60,7 @@ function respond(int $status, array $data): never
 }
 
 // ==========================================
-// 3. HANDLE CORS PREFLIGHT
+// 3. HANDLE OPTIONS REQUEST
 // ==========================================
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -83,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // ==========================================
-// 5. CONNECT TO DATABASE
+// 5. DATABASE CONNECTION
 // ==========================================
 
 try {
@@ -93,6 +92,14 @@ try {
     if (!function_exists('getDatabaseConnection')) {
         throw new RuntimeException(
             'Database connection helper was not loaded.'
+        );
+    }
+
+    $pdo = getDatabaseConnection();
+
+    if (!$pdo instanceof PDO) {
+        throw new RuntimeException(
+            'Invalid database connection.'
         );
     }
 
@@ -270,19 +277,7 @@ try {
     }
 
     // ======================================
-    // 13. GET DATABASE CONNECTION
-    // ======================================
-
-    $pdo = getDatabaseConnection();
-
-    if (!$pdo instanceof PDO) {
-        throw new RuntimeException(
-            'Invalid database connection.'
-        );
-    }
-
-    // ======================================
-    // 14. INSERT EMERGENCY REPORT
+    // 13. INSERT EMERGENCY REPORT
     // ======================================
 
     $sql = "
@@ -341,7 +336,7 @@ try {
     }
 
     // ======================================
-    // 15. SUCCESS RESPONSE
+    // 14. SUCCESS RESPONSE
     // ======================================
 
     respond(201, [

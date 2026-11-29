@@ -11,13 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy API files
 COPY api/ /var/www/html/api/
 
-# Copy incident endpoints
-COPY incidents/ /var/www/html/api/incidents/
+# Copy database configuration to the correct location
+COPY src/ /var/www/html/src/
 
-# Copy database configuration
-COPY src/ /var/www/src/
-
-# Create main homepage
+# Create API homepage
 RUN printf '%s\n' \
     '<?php' \
     'header("Content-Type: application/json; charset=utf-8");' \
@@ -25,7 +22,7 @@ RUN printf '%s\n' \
     'echo json_encode(["success"=>true,"message"=>"MDRRMO API is running","status"=>"online"], JSON_PRETTY_PRINT);' \
     > /var/www/html/index.php
 
-# Configure Apache access
+# Configure Apache
 RUN printf '%s\n' \
     '<Directory /var/www/html>' \
     '    Options -Indexes +FollowSymLinks' \
@@ -36,8 +33,8 @@ RUN printf '%s\n' \
     && a2enconf api
 
 # Set permissions
-RUN chown -R www-data:www-data /var/www/html /var/www/src \
-    && chmod -R 755 /var/www/html /var/www/src
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html
 
 # Configure Render port
 RUN printf '%s\n' \

@@ -7,7 +7,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
-COPY api/ /var/www/html/api/
 COPY incidents/ /var/www/html/api/incidents/
 COPY src/ /var/www/html/src/
 

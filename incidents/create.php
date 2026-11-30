@@ -3,13 +3,9 @@
 declare(strict_types=1);
 
 /**
- * MDRRMO Emergency Reporting API
- * POST /api/incidents/create.php
+ * MDRRMO Response Emergency System
+ * Create Emergency Incident
  */
-
-// ==========================================
-// 1. CORS CONFIGURATION
-// ==========================================
 
 $allowedOrigins = [
     'https://mdrrmo-constituents-m7sa.hatchable.site'
